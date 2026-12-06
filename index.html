@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:;">
+  <title>Four Guesses | A one-minute deduction game</title>
+  <meta name="description" content="How much could someone figure out about you from three ordinary details? Play Four Guesses, a one-minute deduction game.">
+  <meta property="og:title" content="Four Guesses | A one-minute deduction game">
+  <meta property="og:description" content="You hear a knock at your front door. Who’s there? See how much someone can infer from a few ordinary details.">
+  <meta property="og:url" content="https://labs.kchorst.com/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="styles.css?v=5">
+</head>
+<body class="four-guesses">
+  <nav class="top-nav" aria-label="Site navigation">
+    <div class="container top-nav-inner">
+      <a class="nav-home" href="https://kchorst.com" rel="noopener">&larr; kchorst.com</a>
+      <div class="nav-links">
+        <a class="nav-link active" href="./" aria-current="page">Four Guesses</a>
+        <a class="nav-link" href="https://labs.kchorst.com/self-check/">Online ID Check</a>
+        <a class="nav-link" href="https://github.com/kchorst/Four-Guesses" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Four Guesses</h1>
+      <p class="subtitle">A one-minute deduction game</p>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <div id="entry-hook" class="entry-hook">
+      <h2>You hear a knock at your front door. Who’s there?</h2>
+      <p>Guess who, where, what they’re doing, and who might find the details useful.</p>
+    </div>
+    <div class="game-controls">
+      <button id="guide-btn" class="btn btn-primary" type="button">Try an example</button>
+      <button id="play-btn" class="btn btn-secondary" type="button" disabled>Play a case</button>
+      <div id="case-controls" class="header-controls" hidden>
+        <div class="case-picker">
+          <label for="case-select">Case</label>
+          <select id="case-select"></select>
+        </div>
+        <div id="live-score" class="score-pill" aria-live="polite">
+          <span class="score-label">Score</span>
+          <span id="score-value" class="score-value">0</span>
+        </div>
+      </div>
+      <p id="load-status" class="hint" role="status"></p>
+    </div>
+
+    <section id="play-panel" class="panel play-panel" aria-labelledby="case-heading" hidden>
+      <div class="panel-header">
+        <h2 id="case-heading" tabindex="-1"></h2>
+        <span id="clue-step-label" class="case-meta"></span>
+      </div>
+      <p id="current-clue" class="current-clue" aria-live="polite"></p>
+      <details id="earlier-details" class="earlier-details" hidden>
+        <summary>Earlier details</summary>
+        <ol id="clues-list"></ol>
+      </details>
+      <p class="hint play-instructions">Tap an answer to guess, or get more details first.</p>
+      <div class="guess-layout">
+        <div class="q-stepper-tabs" id="q-stepper-tabs" role="group" aria-label="Questions"></div>
+        <div id="questions-stage" class="questions-stage"></div>
+      </div>
+      <p id="guess-feedback" class="guess-feedback" role="status"></p>
+      <div class="clue-actions">
+        <button id="next-clue-btn" class="btn btn-primary" type="button">Show more details</button>
+        <button id="finish-case-btn" class="btn btn-secondary" type="button">See answers</button>
+        <button id="reset-case-btn" class="btn btn-secondary" type="button">Start over</button>
+      </div>
+    </section>
+
+    <section id="evaluation-panel" class="panel evaluation-panel" aria-labelledby="eval-heading" hidden>
+      <div class="panel-header">
+        <h2 id="eval-heading" tabindex="-1">What the details gave away</h2>
+      </div>
+      <div id="eval-body" class="eval-body"></div>
+      <p id="eval-score-badge" class="hint"></p>
+      <details class="doors-drawer" id="doors-drawer">
+        <summary class="doors-summary">
+          <span><strong>How different analysts read these details</strong></span>
+        </summary>
+        <div class="doors-drawer-body">
+          <div class="doors-grid" role="group" aria-label="Perspective Lenses">
+            <button class="door-btn active" type="button" aria-pressed="true" data-door="it_auditor">
+              <span class="door-tag">Lens A</span>
+              <span class="door-name">IT / Workplace Auditor</span>
+            </button>
+            <button class="door-btn" type="button" aria-pressed="false" data-door="data_profiler">
+              <span class="door-tag">Lens B</span>
+              <span class="door-name">Consumer Data Profiler</span>
+            </button>
+            <button class="door-btn" type="button" aria-pressed="false" data-door="social_engineer">
+              <span class="door-tag">Lens C</span>
+              <span class="door-name">Nosy Neighbor / Social Eng.</span>
+            </button>
+            <button class="door-btn" type="button" aria-pressed="false" data-door="security_analyst">
+              <span class="door-tag">Lens D</span>
+              <span class="door-name">Security / Intel Analyst</span>
+            </button>
+          </div>
+          <div id="lens-readout" class="lens-readout" aria-live="polite">
+            <p id="lens-signal" class="lens-signal"></p>
+            <div id="lens-metadata" class="lens-metadata"></div>
+          </div>
+        </div>
+      </details>
+      <div class="eval-actions">
+        <button id="next-case-btn" class="btn btn-primary" type="button">Play next case</button>
+        <button id="copy-result-btn" class="btn btn-secondary" type="button">Copy result</button>
+      </div>
+      <p id="copy-status" class="hint copy-status" aria-live="polite"></p>
+      <section class="related-projects" aria-labelledby="related-heading">
+        <h3 id="related-heading">Tools to explore on GitHub</h3>
+        <ul>
+          <li><a href="https://github.com/kchorst/Sentinel-Plus">Sentinel+</a> screens messages for sensitive information before you send them to supported AI chats.</li>
+          <li><a href="https://github.com/kchorst/LLM-Radar">LLM Radar</a> lets you try a computer-hosted local model from your phone.</li>
+          <li><a href="https://github.com/kchorst/Ai-Chat-Navigator">AI Chat Navigator</a> helps you find and navigate conversations across supported AI chat sites.</li>
+        </ul>
+        <p><a href="https://github.com/kchorst">More projects from Kevin Horst</a></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>100% client-side &middot; Zero tracking, zero cookies, zero backend.</p>
+      <p><a href="https://kchorst.com" rel="noopener">kchorst.com</a> &middot; <a href="https://github.com/kchorst/Four-Guesses" rel="noopener">Source &amp; Validator</a></p>
+    </div>
+  </footer>
+
+  <script src="app.js?v=4"></script>
+</body>
+</html>
